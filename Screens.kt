@@ -182,10 +182,12 @@ fun HistoryScreen(onBack: () -> Unit) {
 fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var hue by remember { mutableFloatStateOf(ThemeController.hue) }
+    var bgHue by remember { mutableFloatStateOf(ThemeController.backgroundHue) }
+    var textHue by remember { mutableFloatStateOf(ThemeController.textHue) }
     var dark by remember { mutableStateOf(ThemeController.dark) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("রং ও থিম", style = MaterialTheme.typography.headlineMedium)
-        Text("আপনার পছন্দের প্রাইমারি রং বেছে নিন")
+        Text("প্রাইমারি, ব্যাকগ্রাউন্ড ও লেখার রং আলাদা করে বেছে নিন")
         Surface(color = hsv(hue, 0.78f, 0.82f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().height(64.dp)) {
             Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("রঙের প্রিভিউ", color = Color.White) }
         }
@@ -193,7 +195,11 @@ fun SettingsScreen(onBack: () -> Unit) {
             hue = it; ThemeController.hue = it
             ThemeController.save(context as ComponentActivity)
         }, valueRange = 0f..360f)
-        Text("রঙের টোন")
+        Text("প্রাইমারি রং")
+        Text("ব্যাকগ্রাউন্ডের রং")
+        Slider(value = bgHue, onValueChange = { bgHue = it; ThemeController.backgroundHue = it; ThemeController.save(context as ComponentActivity) }, valueRange = 0f..360f)
+        Text("লেখার রং")
+        Slider(value = textHue, onValueChange = { textHue = it; ThemeController.textHue = it; ThemeController.save(context as ComponentActivity) }, valueRange = 0f..360f)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("লাল"); Text("হলুদ"); Text("সবুজ"); Text("নীল"); Text("বেগুনি") }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("ডার্ক মোড", modifier = Modifier.weight(1f))
@@ -202,7 +208,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             })
         }
         OutlinedButton(onClick = {
-            hue = 215f; dark = false; ThemeController.hue = hue; ThemeController.dark = false
+            hue = 215f; bgHue = 215f; textHue = 215f; dark = false; ThemeController.hue = hue; ThemeController.backgroundHue = bgHue; ThemeController.textHue = textHue; ThemeController.dark = false
             ThemeController.save(context as ComponentActivity)
         }, modifier = Modifier.fillMaxWidth()) { Text("ডিফল্ট থিম ফিরিয়ে আনুন") }
         Text("রং ও থিম আপনার ফোনে সেভ থাকবে।")
