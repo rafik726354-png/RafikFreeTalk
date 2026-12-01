@@ -7,3 +7,5 @@ IMPORTANT: This build is an installable UI prototype, not a finished calling ser
 APK workflow SDK setup corrected; build is running on the feature branch.
 
 Build pipeline: Android SDK packages now explicitly selected to avoid deprecated tools package.
+
+SDK package list format corrected for CI.
