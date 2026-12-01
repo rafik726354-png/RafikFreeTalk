@@ -25,11 +25,10 @@ class MainActivity : ComponentActivity() {
 fun FreeTalkApp() {
     val nav = rememberNavController()
     val auth = remember { FirebaseAuth.getInstance() }
-    val currentRoute by nav.currentBackStackEntryAsState()
     DisposableEffect(auth, nav) {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val target = if (firebaseAuth.currentUser != null) "home" else "welcome"
-            if (currentRoute?.destination?.route != target) {
+            if (nav.currentDestination?.route != target) {
                 nav.navigate(target) {
                     popUpTo(nav.graph.startDestinationId) { inclusive = true }
                     launchSingleTop = true
