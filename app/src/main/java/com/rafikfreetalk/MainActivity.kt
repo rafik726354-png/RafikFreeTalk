@@ -91,12 +91,23 @@ private fun FreeTalkApp() {
                             val user = result.user
                             if (user == null) { busy = false; message = "অ্যাকাউন্ট তৈরি হয়নি"; return@addOnSuccessListener }
                             val username = cleanEmail.substringBefore("@")
-                            db.collection("users").document(user.uid).set(mapOf(
-                                "uid" to user.uid, "email" to cleanEmail, "username" to username,
-                                "displayName" to displayName.trim(), "createdAt" to System.currentTimeMillis(),
+                            val privateProfile = mapOf(
+                                "uid" to user.uid, "email" to cleanEmail, "createdAt" to System.currentTimeMillis(),
                                 "online" to true
-                            )).addOnSuccessListener { signedInUid = user.uid; busy = false }
-                                .addOnFailureListener { busy = false; message = "প্রোফাইল সংরক্ষণ হয়নি: ${it.localizedMessage}" }
+                            )
+                            val publicProfile = mapOf(
+                                "uid" to user.uid, "username" to username,
+                                "displayName" to displayName.trim()
+                            )
+                            db.batch()
+                                .set(db.collection("users").document(user.uid), privateProfile)
+                                .set(db.collection("publicProfiles").document(user.uid), publicProfile)
+                                .commit()
+                                .addOnSuccessListener { signedInUid = user.uid; busy = false }
+                                .addOnFailureListener {
+                                    auth.signOut(); busy = false
+                                    message = "প্রোফাইল সংরক্ষণ হয়নি। আবার নিবন্ধন করুন: ${it.localizedMessage}"
+                                }
                         }.addOnFailureListener { busy = false; message = "রেজিস্ট্রেশন ব্যর্থ: ${it.localizedMessage}" }
                 } else auth.signInWithEmailAndPassword(cleanEmail, password)
                     .addOnSuccessListener { signedInUid = it.user?.uid; busy = false }
@@ -132,7 +143,7 @@ private fun FreeTalkApp() {
                 Button(onClick = {
                     val q = query.trim().lowercase()
                     if (q.length < 2) { message = "কমপক্ষে ২ অক্ষর লিখুন"; return@Button }
-                    db.collection("users").whereGreaterThanOrEqualTo("username", q)
+                    db.collection("publicProfiles").whereGreaterThanOrEqualTo("username", q)
                         .whereLessThanOrEqualTo("username", q + "\uf8ff").limit(20).get()
                         .addOnSuccessListener { snap ->
                             people = snap.documents.mapNotNull { d ->
@@ -151,7 +162,7 @@ private fun FreeTalkApp() {
                             trailingContent = {
                                 Button(onClick = {
                                     val uid = signedInUid ?: return@Button
-                                    db.collection("users").document(uid).get().addOnSuccessListener { me ->
+                                    db.collection("publicProfiles").document(uid).get().addOnSuccessListener { me ->
                                         val ref = db.collection("calls").document()
                                         ref.set(mapOf("callerUid" to uid, "callerName" to (me.getString("displayName") ?: "ব্যবহারকারী"),
                                             "receiverUid" to person.uid, "receiverName" to person.name,
