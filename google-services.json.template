@@ -1,15 +1,15 @@
 {
   "project_info": {
-    "project_number": "REPLACE_WITH_FIREBASE_PROJECT_NUMBER",
-    "project_id": "REPLACE_WITH_FIREBASE_PROJECT_ID",
-    "storage_bucket": "REPLACE_WITH_STORAGE_BUCKET"
+    "project_number": "000000000000",
+    "project_id": "replace-with-real-project-id",
+    "storage_bucket": "replace-with-real-project-id.appspot.com"
   },
   "client": [{
     "client_info": {
-      "mobilesdk_app_id": "REPLACE_WITH_ANDROID_APP_ID",
-      "android_client_info": { "package_name": "com.rafikfreetalk" }
+      "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+      "android_client_info": { "package_name": "com.rafik.freetalk" }
     },
-    "api_key": [{ "current_key": "REPLACE_WITH_FIREBASE_WEB_API_KEY" }]
+    "api_key": [{ "current_key": "REPLACE_WITH_REAL_FIREBASE_API_KEY" }]
   }],
   "configuration_version": "1"
 }
