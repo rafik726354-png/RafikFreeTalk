@@ -3,6 +3,7 @@ package com.rafikfreetalk.ui
 import androidx.activity.ComponentActivity
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.hsv
@@ -24,7 +25,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 @Composable
 fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("রফিক ফ্রি-টক", style = MaterialTheme.typography.headlineLarge)
         Text("ইন্টারনেটে অ্যাপ ব্যবহারকারীদের মধ্যে ফ্রি অডিও কল")
         Spacer(Modifier.height(28.dp))
@@ -49,7 +50,7 @@ fun AuthScreen(
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
         OutlinedTextField(
             value = email, onValueChange = { email = it; message = "" },
@@ -102,7 +103,7 @@ fun AuthScreen(
 
 @Composable
 fun HomeScreen(onSearch: () -> Unit, onHistory: () -> Unit, onSettings: () -> Unit, onLogout: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Rafik FreeTalk", style = MaterialTheme.typography.headlineMedium)
         Text("যাকে কল করতে চান, তাকে খুঁজুন")
         Button(onClick = onSearch, modifier = Modifier.fillMaxWidth()) {
@@ -119,7 +120,7 @@ fun SearchScreen(onCall: (String, String) -> Unit, onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(listOf<Pair<String, String>>()) }
     var status by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
         Text("ব্যবহারকারী খুঁজুন", style = MaterialTheme.typography.headlineSmall)
         OutlinedTextField(query, { query = it }, label = { Text("ইউজারনেম লিখুন") }, modifier = Modifier.fillMaxWidth())
         Button(onClick = {
@@ -154,7 +155,7 @@ fun CallScreen(name: String, state: String, onEnd: () -> Unit, onStart: () -> Un
     var started by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!started) { started = true; onStart() } }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text(name, style = MaterialTheme.typography.headlineMedium)
         Text(state)
         Text("কল সিগন্যাল পাঠানো হয়েছে। অপর ব্যবহারকারী গ্রহণ না করা পর্যন্ত অডিও সংযুক্ত নয়।")
@@ -170,7 +171,7 @@ fun CallScreen(name: String, state: String, onEnd: () -> Unit, onStart: () -> Un
 
 @Composable
 fun HistoryScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
         Text("কল হিস্ট্রি", style = MaterialTheme.typography.headlineMedium)
         Text("কলের ইতিহাস Firebase-এ সংরক্ষণের জন্য ব্যাকএন্ড কনফিগারেশন প্রয়োজন।")
         TextButton(onClick = onBack) { Text("ফিরে যান") }
@@ -182,7 +183,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var hue by remember { mutableFloatStateOf(ThemeController.hue) }
     var dark by remember { mutableStateOf(ThemeController.dark) }
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("রং ও থিম", style = MaterialTheme.typography.headlineMedium)
         Text("আপনার পছন্দের প্রাইমারি রং বেছে নিন")
         Surface(color = hsv(hue, 0.78f, 0.82f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().height(64.dp)) {
