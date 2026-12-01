@@ -1,5 +1,7 @@
 package com.rafikfreetalk.ui
 
+import androidx.activity.ComponentActivity
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
