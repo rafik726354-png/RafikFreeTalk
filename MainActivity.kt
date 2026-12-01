@@ -8,7 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.hsv
+import androidx.compose.ui.graphics.Color.Companion.hsv
 import androidx.navigation.compose.*
 import com.google.firebase.auth.FirebaseAuth
 import com.rafikfreetalk.ui.*
