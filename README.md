@@ -1,13 +1,19 @@
 # Rafik FreeTalk
-Android APK build starter using Kotlin and Jetpack Compose.
 
-GitHub Actions workflow: Build Rafik FreeTalk APK. On a successful run, download the RafikFreeTalk-debug-apk artifact.
+Kotlin + Jetpack Compose Android app for account-based internet calling.
 
-IMPORTANT: This build is an installable UI prototype, not a finished calling service. Live WebRTC audio, SDP/ICE signaling, TURN server, Firebase production configuration, incoming call delivery, rewarded ads and server-verified coin balances are not implemented in this APK. Ordinary SIM-number calls require a lawful PSTN/VoIP provider and incur provider costs. The placeholder Firebase config is only for CI build and does not connect to a real Firebase project.
-APK workflow SDK setup corrected; build is running on the feature branch.
+## Current implementation
+- Firebase Email/Password registration and login UI.
+- Firestore user profiles and username search.
+- Firestore audio-call request, incoming ringing listener, accept/reject/end status.
 
-Build pipeline: Android SDK packages now explicitly selected to avoid deprecated tools package.
+## Not yet implemented
+- Live WebRTC microphone audio, SDP/ICE exchange and TURN relay.
+- Background incoming-call notifications (FCM).
+- Rewarded ads and a server-verified coin wallet.
+- Calls to ordinary mobile/SIM numbers (requires a lawful paid PSTN/VoIP provider).
 
-SDK package list format corrected for CI.
+## Firebase setup
+See [FIREBASE_SETUP_BN.md](FIREBASE_SETUP_BN.md). The Android application ID is `com.rafik.freetalk`.
 
-CI Android SDK bootstrap updated.
+**Important:** CI can build with the placeholder Firebase config, but login and Firestore will not work until a real `app/google-services.json` is supplied. This is not yet a production-ready voice-calling service.

@@ -2,10 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function callParticipant() {
+      return signedIn() &&
+        (resource.data.callerUid == request.auth.uid ||
+         resource.data.receiverUid == request.auth.uid);
+    }
 
     match /users/{uid} {
-      // User discovery needs signed-in read access; writes are scoped to the owner's UID.
-      allow read: if signedIn();
+      allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.uid == uid
@@ -17,7 +21,22 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['email', 'username', 'displayName', 'online']);
-      allow delete: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.displayName is string;
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['username', 'displayName']);
+      allow delete: if false;
     }
 
     match /calls/{callId} {
@@ -25,17 +44,33 @@ service cloud.firestore {
         && request.resource.data.callerUid == request.auth.uid
         && request.resource.data.receiverUid is string
         && request.resource.data.receiverUid != request.auth.uid
-        && request.resource.data.status == 'ringing';
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.type == 'audio';
       allow read: if signedIn()
         && (resource.data.callerUid == request.auth.uid
           || resource.data.receiverUid == request.auth.uid);
-      // Only participants may end a call; immutable call participants and other fields stay protected.
-      allow update: if signedIn()
-        && (resource.data.callerUid == request.auth.uid
-          || resource.data.receiverUid == request.auth.uid)
+      allow update: if callParticipant()
+        && request.resource.data.callerUid == resource.data.callerUid
+        && request.resource.data.receiverUid == resource.data.receiverUid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
-        && request.resource.data.status == 'ended';
+        && (
+          (request.auth.uid == resource.data.receiverUid &&
+            resource.data.status == 'ringing' &&
+            request.resource.data.status in ['accepted', 'rejected']) ||
+          (request.resource.data.status == 'ended' &&
+            resource.data.status in ['ringing', 'accepted'])
+        );
       allow delete: if false;
+
+      match /{subcollection}/{documentId} {
+        allow read, write: if signedIn()
+          && exists(/databases/$(database)/documents/calls/$(callId))
+          && (
+            get(/databases/$(database)/documents/calls/$(callId)).data.callerUid == request.auth.uid ||
+            get(/databases/$(database)/documents/calls/$(callId)).data.receiverUid == request.auth.uid
+          )
+          && subcollection in ['callerCandidates', 'receiverCandidates'];
+      }
     }
   }
 }
