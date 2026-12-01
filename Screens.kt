@@ -1,6 +1,11 @@
 package com.rafikfreetalk.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color.hsv
+import androidx.compose.ui.platform.LocalContext
+import com.rafikfreetalk.ThemeController
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -10,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
@@ -173,8 +177,32 @@ fun HistoryScreen(onBack: () -> Unit) {
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Text("সেটিংস", style = MaterialTheme.typography.headlineMedium)
+    val context = LocalContext.current
+    var hue by remember { mutableFloatStateOf(ThemeController.hue) }
+    var dark by remember { mutableStateOf(ThemeController.dark) }
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("রং ও থিম", style = MaterialTheme.typography.headlineMedium)
+        Text("আপনার পছন্দের প্রাইমারি রং বেছে নিন")
+        Surface(color = hsv(hue, 0.78f, 0.82f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+            Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("রঙের প্রিভিউ", color = Color.White) }
+        }
+        Slider(value = hue, onValueChange = {
+            hue = it; ThemeController.hue = it
+            ThemeController.save(context as ComponentActivity)
+        }, valueRange = 0f..360f)
+        Text("রঙের টোন")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("লাল"); Text("হলুদ"); Text("সবুজ"); Text("নীল"); Text("বেগুনি") }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("ডার্ক মোড", modifier = Modifier.weight(1f))
+            Switch(checked = dark, onCheckedChange = {
+                dark = it; ThemeController.dark = it; ThemeController.save(context as ComponentActivity)
+            })
+        }
+        OutlinedButton(onClick = {
+            hue = 215f; dark = false; ThemeController.hue = hue; ThemeController.dark = false
+            ThemeController.save(context as ComponentActivity)
+        }, modifier = Modifier.fillMaxWidth()) { Text("ডিফল্ট থিম ফিরিয়ে আনুন") }
+        Text("রং ও থিম আপনার ফোনে সেভ থাকবে।")
         Text("ভাষা: বাংলা")
         Text("অডিও কলের জন্য মাইক্রোফোন অনুমতি প্রয়োজন।")
         TextButton(onClick = onBack) { Text("ফিরে যান") }
