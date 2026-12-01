@@ -1,0 +1,128 @@
+package com.rafikfreetalk.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+
+@Composable
+fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("রফিক ফ্রি-টক", style = MaterialTheme.typography.headlineLarge)
+        Text("ইন্টারনেটে অ্যাপ ব্যবহারকারীদের মধ্যে ফ্রি অডিও কল")
+        Spacer(Modifier.height(28.dp))
+        Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text("লগইন") }
+        OutlinedButton(onClick = onRegister, modifier = Modifier.fillMaxWidth()) { Text("নতুন অ্যাকাউন্ট খুলুন") }
+    }
+}
+
+@Composable
+fun AuthScreen(title: String, emailLabel: String, passLabel: String,
+    onSubmit: (String, String, (String?) -> Unit) -> Unit, onBack: () -> Unit, onSuccess: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        OutlinedTextField(email, { email = it }, label = { Text(emailLabel) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(pass, { pass = it }, label = { Text(passLabel) }, modifier = Modifier.fillMaxWidth())
+        if (message.isNotBlank()) Text(message)
+        Button(onClick = { onSubmit(email, pass) { err -> if (err == null) onSuccess() else message = err } },
+            modifier = Modifier.fillMaxWidth()) { Text(title) }
+        TextButton(onClick = onBack) { Text("ফিরে যান") }
+    }
+}
+
+@Composable
+fun HomeScreen(onSearch: () -> Unit, onHistory: () -> Unit, onSettings: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Rafik FreeTalk", style = MaterialTheme.typography.headlineMedium)
+        Text("যাকে কল করতে চান, তাকে খুঁজুন")
+        Button(onClick = onSearch, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Search, null); Spacer(Modifier.width(8.dp)); Text("ইউজার খুঁজুন ও কল করুন")
+        }
+        OutlinedButton(onClick = onHistory, modifier = Modifier.fillMaxWidth()) { Text("কল হিস্ট্রি") }
+        OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text("সেটিংস") }
+        TextButton(onClick = { FirebaseAuth.getInstance().signOut() }) { Text("লগআউট") }
+    }
+}
+
+@Composable
+fun SearchScreen(onCall: (String, String) -> Unit, onBack: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf(listOf<Pair<String, String>>()) }
+    var status by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("ব্যবহারকারী খুঁজুন", style = MaterialTheme.typography.headlineSmall)
+        OutlinedTextField(query, { query = it }, label = { Text("ইউজারনেম লিখুন") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = {
+            if (query.trim().length < 2) { status = "কমপক্ষে ২ অক্ষর লিখুন"; return@Button }
+            FirebaseFirestore.getInstance().collection("users")
+                .whereGreaterThanOrEqualTo("username", query.trim().lowercase())
+                .whereLessThanOrEqualTo("username", query.trim().lowercase() + "\uf8ff")
+                .limit(20).get()
+                .addOnSuccessListener { snap ->
+                    results = snap.documents.mapNotNull { d ->
+                        val uid = d.getString("uid") ?: d.id
+                        val name = d.getString("displayName") ?: d.getString("username") ?: "ব্যবহারকারী"
+                        if (uid == FirebaseAuth.getInstance().currentUser?.uid) null else uid to name
+                    }
+                    status = if (results.isEmpty()) "কাউকে পাওয়া যায়নি" else ""
+                }.addOnFailureListener { status = "সার্চ ব্যর্থ: ${it.localizedMessage}" }
+        }) { Text("খুঁজুন") }
+        if (status.isNotBlank()) Text(status)
+        LazyColumn {
+            items(results) { (uid, name) ->
+                ListItem(headlineContent = { Text(name) }, supportingContent = { Text(uid) },
+                    trailingContent = { Button(onClick = { onCall(uid, name) }) { Text("কল") } })
+                Divider()
+            }
+        }
+        TextButton(onClick = onBack) { Text("ফিরে যান") }
+    }
+}
+
+@Composable
+fun CallScreen(name: String, state: String, onEnd: () -> Unit, onStart: () -> Unit) {
+    var started by remember { mutableStateOf(false) }
+    var muted by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (!started) { started = true; onStart() } }
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text(name, style = MaterialTheme.typography.headlineMedium)
+        Text(state)
+        Text("কল সিগন্যাল পাঠানো হয়েছে। অপর ব্যবহারকারী গ্রহণ না করা পর্যন্ত অডিও সংযুক্ত নয়।")
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = { muted = !muted }) { Text(if (muted) "মাইক চালু" else "মিউট") }
+            Button(onClick = onEnd, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
+                Text("কল শেষ")
+            }
+        }
+    }
+}
+
+@Composable
+fun HistoryScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("কল হিস্ট্রি", style = MaterialTheme.typography.headlineMedium)
+        Text("কলের ইতিহাস Firebase-এ সংরক্ষণের জন্য ব্যাকএন্ড কনফিগারেশন প্রয়োজন।")
+        TextButton(onClick = onBack) { Text("ফিরে যান") }
+    }
+}
+
+@Composable
+fun SettingsScreen(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Text("সেটিংস", style = MaterialTheme.typography.headlineMedium)
+        Text("ভাষা: বাংলা")
+        Text("অডিও কলের জন্য মাইক্রোফোন অনুমতি প্রয়োজন।")
+        TextButton(onClick = onBack) { Text("ফিরে যান") }
+    }
+}
