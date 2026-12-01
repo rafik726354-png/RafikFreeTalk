@@ -8,6 +8,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -24,24 +28,74 @@ fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
 }
 
 @Composable
-fun AuthScreen(title: String, emailLabel: String, passLabel: String,
-    onSubmit: (String, String, (String?) -> Unit) -> Unit, onBack: () -> Unit, onSuccess: () -> Unit) {
+fun AuthScreen(
+    title: String,
+    emailLabel: String,
+    passLabel: String,
+    isRegister: Boolean = false,
+    onSubmit: (String, String, (String?) -> Unit) -> Unit,
+    onForgotPassword: ((String, (String?) -> Unit) -> Unit)? = null,
+    onBack: () -> Unit,
+    onSuccess: () -> Unit
+) {
     var email by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var passwordVisible by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text(title, style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(email, { email = it }, label = { Text(emailLabel) }, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(pass, { pass = it }, label = { Text(passLabel) }, modifier = Modifier.fillMaxWidth())
-        if (message.isNotBlank()) Text(message)
-        Button(onClick = { onSubmit(email, pass) { err -> if (err == null) onSuccess() else message = err } },
-            modifier = Modifier.fillMaxWidth()) { Text(title) }
-        TextButton(onClick = onBack) { Text("ফিরে যান") }
+        OutlinedTextField(
+            value = email, onValueChange = { email = it; message = "" },
+            label = { Text(emailLabel) }, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = pass, onValueChange = { pass = it; message = "" },
+            label = { Text(passLabel) }, modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = if (passwordVisible) "Hide password" else "Show password")
+                }
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        )
+        if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
+        Button(
+            enabled = !busy,
+            onClick = {
+                message = ""
+                busy = true
+                onSubmit(email, pass) { err ->
+                    busy = false
+                    if (err == null) onSuccess() else message = err
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text(if (busy) "অপেক্ষা করুন…" else title) }
+        if (!isRegister && onForgotPassword != null) {
+            TextButton(
+                enabled = !busy,
+                onClick = {
+                    message = ""
+                    busy = true
+                    onForgotPassword(email) { err ->
+                        busy = false
+                        message = err ?: "পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে। ইনবক্স দেখুন।"
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("পাসওয়ার্ড ভুলে গেছেন?") }
+        }
+        TextButton(onClick = onBack, enabled = !busy) { Text("ফিরে যান") }
     }
 }
 
 @Composable
-fun HomeScreen(onSearch: () -> Unit, onHistory: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(onSearch: () -> Unit, onHistory: () -> Unit, onSettings: () -> Unit, onLogout: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Rafik FreeTalk", style = MaterialTheme.typography.headlineMedium)
         Text("যাকে কল করতে চান, তাকে খুঁজুন")
@@ -50,7 +104,7 @@ fun HomeScreen(onSearch: () -> Unit, onHistory: () -> Unit, onSettings: () -> Un
         }
         OutlinedButton(onClick = onHistory, modifier = Modifier.fillMaxWidth()) { Text("কল হিস্ট্রি") }
         OutlinedButton(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text("সেটিংস") }
-        TextButton(onClick = { FirebaseAuth.getInstance().signOut() }) { Text("লগআউট") }
+        TextButton(onClick = onLogout) { Text("লগআউট") }
     }
 }
 
