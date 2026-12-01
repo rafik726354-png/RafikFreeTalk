@@ -169,11 +169,84 @@ fun CallScreen(name: String, state: String, onEnd: () -> Unit, onStart: () -> Un
     }
 }
 
+private data class CallHistoryItem(
+    val id: String,
+    val otherUid: String,
+    val status: String,
+    val createdAt: Long,
+    val outgoing: Boolean
+)
+
 @Composable
 fun HistoryScreen(onBack: () -> Unit) {
+    val uid = FirebaseAuth.getInstance().currentUser?.uid
+    var items by remember { mutableStateOf(emptyList<CallHistoryItem>()) }
+    var message by remember { mutableStateOf("") }
+
+    DisposableEffect(uid) {
+        if (uid == null) {
+            message = "কলের ইতিহাস দেখতে লগইন করুন।"
+            onDispose { }
+        } else {
+            val db = FirebaseFirestore.getInstance()
+            var outgoing = emptyList<CallHistoryItem>()
+            var incoming = emptyList<CallHistoryItem>()
+            fun updateList() {
+                items = (outgoing + incoming).distinctBy { it.id }.sortedByDescending { it.createdAt }
+            }
+            val outListener = db.collection("calls").whereEqualTo("callerUid", uid)
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null) message = "কলের ইতিহাস লোড করা যায়নি।"
+                    else {
+                        outgoing = snapshot?.documents.orEmpty().mapNotNull { doc ->
+                            val other = doc.getString("receiverUid") ?: return@mapNotNull null
+                            CallHistoryItem(doc.id, other, doc.getString("status") ?: "unknown",
+                                doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L, true)
+                        }
+                        updateList()
+                    }
+                }
+            val inListener = db.collection("calls").whereEqualTo("receiverUid", uid)
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null) message = "কলের ইতিহাস লোড করা যায়নি।"
+                    else {
+                        incoming = snapshot?.documents.orEmpty().mapNotNull { doc ->
+                            val other = doc.getString("callerUid") ?: return@mapNotNull null
+                            CallHistoryItem(doc.id, other, doc.getString("status") ?: "unknown",
+                                doc.getTimestamp("createdAt")?.toDate()?.time ?: 0L, false)
+                        }
+                        updateList()
+                    }
+                }
+            onDispose { outListener.remove(); inListener.remove() }
+        }
+    }
+
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
         Text("কল হিস্ট্রি", style = MaterialTheme.typography.headlineMedium)
-        Text("কলের ইতিহাস Firebase-এ সংরক্ষণের জন্য ব্যাকএন্ড কনফিগারেশন প্রয়োজন।")
+        if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
+        if (items.isEmpty() && message.isBlank()) Text("এখনো কোনো কলের রেকর্ড নেই।")
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(items, key = { it.id }) { item ->
+                val statusLabel = when (item.status.lowercase()) {
+                    "ringing" -> "কল হচ্ছে"
+                    "accepted", "connected" -> "সংযুক্ত"
+                    "rejected" -> "প্রত্যাখ্যাত"
+                    "ended" -> "শেষ হয়েছে"
+                    "missed" -> "মিসড কল"
+                    else -> item.status
+                }
+                val timeLabel = if (item.createdAt > 0L)
+                    java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault()).format(java.util.Date(item.createdAt))
+                    else "সময় অজানা"
+                ListItem(
+                    headlineContent = { Text(if (item.outgoing) "আপনি কল করেছিলেন" else "আপনাকে কল করা হয়েছিল") },
+                    supportingContent = { Text("ব্যবহারকারী: ${item.otherUid.take(8)}…\n$statusLabel • $timeLabel") },
+                    leadingContent = { Icon(if (item.outgoing) Icons.Default.CallMade else Icons.Default.CallReceived, contentDescription = null) }
+                )
+                Divider()
+            }
+        }
         TextButton(onClick = onBack) { Text("ফিরে যান") }
     }
 }
