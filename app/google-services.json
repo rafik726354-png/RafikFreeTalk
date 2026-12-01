@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "85234492186",
+    "project_id": "rafik-freetalk",
+    "storage_bucket": "rafik-freetalk.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:85234492186:android:7b0576c75131bbfeea02a3",
+        "android_client_info": {
+          "package_name": "com.rafik.freetalk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCjcDcQGToo-yeC73761Uhohfqhl2s-TX4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
