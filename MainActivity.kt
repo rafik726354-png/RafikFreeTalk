@@ -15,19 +15,21 @@ import com.rafikfreetalk.ui.*
 
 object ThemeController {
     var hue by mutableFloatStateOf(215f)
+    var backgroundHue by mutableFloatStateOf(215f)
+    var textHue by mutableFloatStateOf(215f)
     var dark by mutableStateOf(false)
     val primary: Color get() = hsv(hue, 0.78f, 0.82f)
-    val background: Color get() = if (dark) Color(0xFF12151B) else Color(0xFFF5F7FB)
-    val surface: Color get() = if (dark) Color(0xFF20242D) else Color.White
-    val text: Color get() = if (dark) Color(0xFFE8ECF2) else Color(0xFF171B22)
+    val background: Color get() = hsv(backgroundHue, if (dark) 0.18f else 0.08f, if (dark) 0.12f else 0.98f)
+    val surface: Color get() = hsv(backgroundHue, if (dark) 0.14f else 0.04f, if (dark) 0.20f else 1f)
+    val text: Color get() = hsv(textHue, 0.12f, if (dark) 0.92f else 0.12f)
     val colors get() = if (dark) darkColorScheme(primary = primary, background = background, surface = surface, onSurface = text, onBackground = text)
         else lightColorScheme(primary = primary, background = background, surface = surface, onSurface = text, onBackground = text)
     fun load(activity: ComponentActivity) {
         val prefs = activity.getSharedPreferences("freetalk_theme", 0)
-        hue = prefs.getFloat("hue", 215f); dark = prefs.getBoolean("dark", false)
+        hue = prefs.getFloat("hue", 215f); backgroundHue = prefs.getFloat("backgroundHue", 215f); textHue = prefs.getFloat("textHue", 215f); dark = prefs.getBoolean("dark", false)
     }
     fun save(activity: ComponentActivity) {
-        activity.getSharedPreferences("freetalk_theme", 0).edit().putFloat("hue", hue).putBoolean("dark", dark).apply()
+        activity.getSharedPreferences("freetalk_theme", 0).edit().putFloat("hue", hue).putFloat("backgroundHue", backgroundHue).putFloat("textHue", textHue).putBoolean("dark", dark).apply()
     }
 }
 class MainActivity : ComponentActivity() {
