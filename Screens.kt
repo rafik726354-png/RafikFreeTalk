@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Color.hsv
+import androidx.compose.ui.graphics.Color.Companion.hsv
 import androidx.compose.ui.platform.LocalContext
 import com.rafikfreetalk.ThemeController
 import androidx.compose.foundation.lazy.LazyColumn
