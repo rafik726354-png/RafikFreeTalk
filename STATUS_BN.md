@@ -1,14 +1,26 @@
 # বর্তমান অবস্থা
 
-এই সোর্স প্রজেক্টে নেভিগেশন, বাংলা UI, Firebase email/password auth, user search query,
-এবং call signaling document তৈরির প্রাথমিক কোড আছে।
+## এই পরিবর্তনে যুক্ত হয়েছে
+- Firebase Email/Password দিয়ে অ্যাকাউন্ট তৈরি ও লগইন UI।
+- নতুন অ্যাকাউন্টের জন্য Firestore user profile লেখা।
+- username দিয়ে ব্যবহারকারী খোঁজা।
+- Firestore-এ outgoing audio-call request তৈরি।
+- incoming ringing call listener, গ্রহণ/বাতিল এবং call end status।
+- কলের status পরিবর্তন realtime listener দিয়ে দেখা।
+- Firestore rules-এ call participant ছাড়া অন্যদের access বন্ধ এবং caller/receiver state transition সীমাবদ্ধ করা হয়েছে।
 
-এখনো সম্পূর্ণ হয়নি/যাচাই হয়নি:
-- পূর্ণ SDP offer/answer ও ICE candidate exchange
-- দুই ডিভাইসে end-to-end WebRTC অডিও
-- FCM background incoming-call delivery
-- TURN server deployment ও credential issuing
-- APK build (এই প্যাকেজ তৈরির পরিবেশে Android SDK দিয়ে build চালানো হয়নি)
+## এখনো চালু নয়
+- WebRTC peer connection, SDP offer/answer ও ICE exchange; তাই বাস্তব মাইক্রোফোন অডিও এখনো যায় না।
+- TURN server ও secure TURN credential service।
+- FCM background incoming-call notification।
+- Rewarded ads এবং server-verified coin wallet।
+- সাধারণ মোবাইল/SIM নম্বরে PSTN কল।
 
-কল বাটন চাপলে বর্তমানে Firestore-এ ringing call document তৈরি করার চেষ্টা হয়।
-এটি একা অডিও কল স্থাপন করে না।
+## চালু করতে যা লাগবে
+- Firebase Console থেকে আসল `google-services.json` (package: `com.rafik.freetalk`)।
+- Firebase Authentication-এ Email/Password enable।
+- Firestore database এবং এই repository-র `firestore.rules` deploy।
+- দুইটি Android ডিভাইসে আলাদা account দিয়ে end-to-end test।
+- WebRTC/TURN ও FCM backend স্থাপন এবং বাস্তব ডিভাইসে পরীক্ষা।
+
+CI-তে placeholder Firebase config দিয়ে APK build সফল হলেও সেটি Firebase backend-এ লগইন/ডেটাবেস সংযোগ করে না। এই সংস্করণকে এখনো সম্পূর্ণ voice-calling app বলা যাবে না।
