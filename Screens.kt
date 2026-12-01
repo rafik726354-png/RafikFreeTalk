@@ -258,7 +258,37 @@ fun SettingsScreen(onBack: () -> Unit) {
     var bgHue by remember { mutableFloatStateOf(ThemeController.backgroundHue) }
     var textHue by remember { mutableFloatStateOf(ThemeController.textHue) }
     var dark by remember { mutableStateOf(ThemeController.dark) }
+    val currentUser = FirebaseAuth.getInstance().currentUser
+    var displayName by remember { mutableStateOf("") }
+    var profileMessage by remember { mutableStateOf("") }
+    LaunchedEffect(currentUser?.uid) {
+        currentUser?.uid?.let { uid ->
+            FirebaseFirestore.getInstance().collection("users").document(uid).get()
+                .addOnSuccessListener { doc -> displayName = doc.getString("displayName") ?: "" }
+                .addOnFailureListener { profileMessage = "প্রোফাইল লোড করা যায়নি।" }
+        }
+    }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("প্রোফাইল", style = MaterialTheme.typography.headlineSmall)
+        OutlinedTextField(
+            value = displayName,
+            onValueChange = { displayName = it; profileMessage = "" },
+            label = { Text("আপনার নাম") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Button(
+            enabled = displayName.trim().isNotEmpty() && currentUser != null,
+            onClick = {
+                val uid = currentUser?.uid ?: return@Button
+                FirebaseFirestore.getInstance().collection("users").document(uid)
+                    .update("displayName", displayName.trim())
+                    .addOnSuccessListener { profileMessage = "নাম আপডেট হয়েছে।" }
+                    .addOnFailureListener { profileMessage = "নাম আপডেট করা যায়নি।" }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("নাম সেভ করুন") }
+        if (profileMessage.isNotBlank()) Text(profileMessage)
         Text("রং ও থিম", style = MaterialTheme.typography.headlineMedium)
         Text("প্রাইমারি, ব্যাকগ্রাউন্ড ও লেখার রং আলাদা করে বেছে নিন")
         Surface(color = hsv(hue, 0.78f, 0.82f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().height(64.dp)) {
