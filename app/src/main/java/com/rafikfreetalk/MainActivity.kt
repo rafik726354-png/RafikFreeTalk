@@ -58,6 +58,20 @@ private fun FreeTalkApp() {
         onDispose { registration.remove() }
     }
 
+    DisposableEffect(activeCall?.id) {
+        val callId = activeCall?.id
+        if (callId == null) return@DisposableEffect onDispose { }
+        val registration = db.collection("calls").document(callId).addSnapshotListener { snapshot, error ->
+            if (error != null) { message = "কলের অবস্থা পাওয়া যায়নি: ${error.localizedMessage}"; return@addSnapshotListener }
+            when (snapshot?.getString("status")) {
+                "accepted" -> message = "কল গ্রহণ করা হয়েছে। অডিও সংযোগের জন্য WebRTC/TURN কনফিগারেশন এখনো বাকি।"
+                "rejected" -> { message = "অপর ব্যবহারকারী কলটি গ্রহণ করেননি।"; activeCall = null }
+                "ended" -> { message = "কল শেষ হয়েছে।"; activeCall = null }
+            }
+        }
+        onDispose { registration.remove() }
+    }
+
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("রফিক ফ্রি-টক", style = MaterialTheme.typography.headlineMedium)
         Text("ইন্টারনেটভিত্তিক অ্যাপ-টু-অ্যাপ কল")
